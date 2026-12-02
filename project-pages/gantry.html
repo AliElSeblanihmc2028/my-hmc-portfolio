@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Gantry Trolley Vibration Analysis – Ali El Seblani</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-518dcfb66f4b01919ee01c89150b0436.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-6CHDXZMNVL"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-6CHDXZMNVL', { 'anonymize_ip': true});
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Ali El Seblani</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../work_experience.html"> 
+<span class="menu-text">Work Experience</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../racing.html"> 
+<span class="menu-text">Formula SAE</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../resume.html"> 
+<span class="menu-text">Resume</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Gantry Trolley Vibration Analysis</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<style>
+.gt-hero { display:grid; grid-template-columns:1fr; gap:1.5rem; margin-bottom:1.5rem; }
+.gt-hero img { width:100%; max-width:900px; height:auto; display:block; margin:0 auto; border-radius:8px; border:1px solid #dde3ea; background:#fff; }
+.gt-cap { font-size:0.85rem; color:#666; text-align:center; margin-top:0.4rem; }
+.gt-facts { background:#f5f7fa; border-left:4px solid #1f4e8c; border-radius:6px; padding:0.8rem 1rem; font-size:0.95rem; }
+.gt-facts p { margin:0.2rem 0; }
+.gt-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:1rem; margin:1rem 0 1.5rem; }
+.gt-stat { border:1px solid #dde3ea; border-radius:8px; padding:0.8rem; text-align:center; }
+.gt-stat b { display:block; font-size:1.5rem; color:#1f4e8c; }
+.gt-stat span { font-size:0.85rem; color:#555; }
+.gt-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1rem; margin:1rem 0 1.5rem; align-items:start; }
+.gt-row figure { margin:0; text-align:center; }
+.gt-row img { width:100%; height:auto; border-radius:6px; border:1px solid #e3e7ec; }
+.gt-row figcaption { font-size:0.85rem; color:#666; margin-top:0.4rem; }
+.gt-fig { margin:1rem 0 1.5rem; text-align:center; }
+.gt-fig img { width:100%; height:auto; border-radius:6px; }
+.gt-fig figcaption { font-size:0.85rem; color:#666; margin-top:0.4rem; }
+</style>
+<div class="gt-hero">
+  <div>
+    <p><b>Summary.</b> In Dynamics of Elastic Systems (E171), my partner and I analyzed a gantry trolley: a mass on a spring with a swinging load hanging from it. Its equations of motion are coupled and nonlinear, and three standard derivations give equations that look completely different. We showed they agree once linearized, solved the full nonlinear system numerically in MATLAB, and worked out <b>when the simple linear model can be trusted</b>.</p>
+    <div class="gt-facts">
+      <p><b>Course:</b> E171 Dynamics of Elastic Systems, Fall 2026</p>
+      <p><b>Team:</b> Ali El Seblani, Lachlan McDermott</p>
+      <p><b>Parameters:</b> <i>M</i> = <i>m</i> = 1 kg, <i>l</i> = 1 m, <i>k</i> = 2<i>mg</i>/<i>l</i> = 19.62 N/m</p>
+      <p><b>Tools:</b> MATLAB (<code>eig</code>, <code>ode45</code>, <code>fft</code>), modal analysis, two-sided spectra</p>
+      <p><b>Type:</b> Analysis project, no hardware</p>
+    </div>
+  </div>
+  <figure style="margin:0" class="figure">
+    <img src="../images/web/gantry_original.jpg" alt="(a) Gantry trolley system and generalized coordinates. (b) Free-body diagrams of the trolley and the suspended mass." class="figure-img">
+    <div class="gt-cap">(a) The gantry trolley system and its generalized coordinates. (b) Free-body diagrams of the trolley and the suspended mass, with the polar unit vectors attached to the trolley.</div>
+  </figure>
+</div>
+<section id="results" class="level2">
+<h2 class="anchored" data-anchor-id="results">Results</h2>
+<div class="gt-stats">
+  <div class="gt-stat"><b>0.38 and 0.92 Hz</b><span>the two natural frequencies, the same in all three derivations</span></div>
+  <div class="gt-stat"><b>0.92 → 0.77 Hz</b><span>drop in the second frequency when the swing is large (<i>a</i> = 4)</span></div>
+  <div class="gt-stat"><b>~0.28 rad</b><span>peak angle at <i>a</i> = 1, where the linear model still matches</span></div>
+</div>
+<p>The linear model is accurate for small swings and short times. For large swings the natural frequencies fall with amplitude, so the linear and nonlinear responses drift apart within a couple of seconds.</p>
+</section>
+<section id="my-role" class="level2">
+<h2 class="anchored" data-anchor-id="my-role">My role</h2>
+<p>I worked with my partner, Lachlan McDermott, on the whole project: the linearization and modal analysis, the MATLAB code, the validation of the numerical solver, and the written report.</p>
+</section>
+<section id="the-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
+<p>A trolley on a spring carrying a swinging load is the basic model of a gantry crane. The two masses are coupled: the load swings when the trolley moves, and the swing pulls back on the trolley. Writing the equations of motion three ways, Newton with the horizontal positions <span class="math inline">\(x_1\)</span> and <span class="math inline">\(x_2\)</span>, Newton with relative motion in <span class="math inline">\(x\)</span> and <span class="math inline">\(\theta\)</span>, and Lagrange’s equations in <span class="math inline">\(x\)</span> and <span class="math inline">\(\theta\)</span>, gives three nonlinear sets that look completely different.</p>
+<p>I wanted to answer three questions: do the three sets describe the same physics, how does the system actually vibrate, and when is the simple linear model good enough to rely on?</p>
+<p>The three nonlinear sets, with <span class="math inline">\(x \equiv x_1\)</span> the horizontal position of the trolley and <span class="math inline">\(\theta\)</span> the cable angle:</p>
+<p><strong>Newton, coordinates <span class="math inline">\((x_1, x_2)\)</span></strong> <span class="math display">\[M\ddot{x}_1 + m\ddot{x}_2 + kx_1 = 0\]</span> <span class="math display">\[l\,\frac{d}{dt}\!\left[\frac{\dot{x}_2 - \dot{x}_1}{\sqrt{l^2 - (x_2 - x_1)^2}}\right] + \frac{\sqrt{l^2 - (x_2 - x_1)^2}}{l}\,\ddot{x}_1 + g\,\frac{x_2 - x_1}{l} = 0\]</span></p>
+<p><strong>Newton with relative motion, coordinates <span class="math inline">\((x, \theta)\)</span></strong> <span class="math display">\[M\ddot{x} + kx + m\left[\ddot{x}\sin\theta - l\dot{\theta}^2\right]\sin\theta - mg\cos\theta\sin\theta = 0\]</span> <span class="math display">\[l\ddot{\theta} + \ddot{x}\cos\theta + g\sin\theta = 0\]</span></p>
+<p><strong>Lagrange’s equations, coordinates <span class="math inline">\((x, \theta)\)</span></strong> <span class="math display">\[(M+m)\ddot{x} + ml\left[\ddot{\theta}\cos\theta - \dot{\theta}^2\sin\theta\right] + kx = 0\]</span> <span class="math display">\[l\ddot{\theta} + \ddot{x}\cos\theta + g\sin\theta = 0\]</span></p>
+</section>
+<section id="linear-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="linear-analysis">Linear analysis</h2>
+<section id="three-derivations-one-answer" class="level3">
+<h3 class="anchored" data-anchor-id="three-derivations-one-answer">Three derivations, one answer</h3>
+<p>For small motions the cable stays close to vertical, which means the horizontal offset between the two masses is small compared with the cable length, <span class="math inline">\(|x_2 - x_1| \ll l\)</span>. The positions <span class="math inline">\(x_1\)</span> and <span class="math inline">\(x_2\)</span> themselves do not need to be small, only their difference. With that, <span class="math inline">\(\sin\theta \approx \theta\)</span> and <span class="math inline">\(\cos\theta \approx 1\)</span>, and each set linearizes to <span class="math inline">\(\mathbf{M}\ddot{\mathbf{q}} + \mathbf{K}\mathbf{q} = \mathbf{0}\)</span>.</p>
+<details>
+<summary>
+The linearized equations for each set
+</summary>
+<p>Each set becomes <span class="math inline">\(\mathbf{M}\ddot{\mathbf{q}} + \mathbf{K}\mathbf{q} = \mathbf{0}\)</span>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Set</th>
+<th><span class="math inline">\(\mathbf{q}\)</span></th>
+<th><span class="math inline">\(\mathbf{M}\)</span></th>
+<th><span class="math inline">\(\mathbf{K}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Newton, <span class="math inline">\((x_1, x_2)\)</span></td>
+<td><span class="math inline">\(\{x_1,\ x_2\}^T\)</span></td>
+<td><span class="math inline">\(\begin{bmatrix} M &amp; m \\ 0 &amp; 1 \end{bmatrix}\)</span></td>
+<td><span class="math inline">\(\begin{bmatrix} k &amp; 0 \\ -g/l &amp; g/l \end{bmatrix}\)</span></td>
+</tr>
+<tr class="even">
+<td>Newton, relative motion, <span class="math inline">\((x, \theta)\)</span></td>
+<td><span class="math inline">\(\{x,\ \theta\}^T\)</span></td>
+<td><span class="math inline">\(\begin{bmatrix} M &amp; 0 \\ 1 &amp; l \end{bmatrix}\)</span></td>
+<td><span class="math inline">\(\begin{bmatrix} k &amp; -mg \\ 0 &amp; g \end{bmatrix}\)</span></td>
+</tr>
+<tr class="odd">
+<td>Lagrange, <span class="math inline">\((x, \theta)\)</span></td>
+<td><span class="math inline">\(\{x,\ \theta\}^T\)</span></td>
+<td><span class="math inline">\(\begin{bmatrix} M+m &amp; ml \\ 1 &amp; l \end{bmatrix}\)</span></td>
+<td><span class="math inline">\(\begin{bmatrix} k &amp; 0 \\ 0 &amp; g \end{bmatrix}\)</span></td>
+</tr>
+</tbody>
+</table>
+</details>
+<p>Assuming <span class="math inline">\(\mathbf{q} = \mathbf{u}\cos(\omega t - \phi)\)</span> turns each set into the eigenvalue problem</p>
+<p><span class="math display">\[\left(\mathbf{K} - \omega^2\mathbf{M}\right)\mathbf{u} = \mathbf{0}, \qquad \det\!\left(\mathbf{K} - \omega^2\mathbf{M}\right) = 0 .\]</span></p>
+<p>Solving the eigenvalue problem for each set in MATLAB, all three reduce to the same characteristic equation,</p>
+<p><span class="math display">\[Ml\,\omega^4 - \left[kl + (M+m)g\right]\omega^2 + kg = 0,\]</span></p>
+<p>so the natural frequencies are identical regardless of the approach. Mode shapes depend on the coordinates, so to compare them I mapped the <span class="math inline">\((x_1, x_2)\)</span> shapes into <span class="math inline">\((x, \theta)\)</span> using <span class="math inline">\(x_2 \approx x + l\theta\)</span>. They then match, so all three sets describe the same physical motion.</p>
+<p><span class="math display">\[\begin{Bmatrix} x_1 \\ x_2 \end{Bmatrix} = \begin{bmatrix} 1 &amp; 0 \\ 1 &amp; l \end{bmatrix}\begin{Bmatrix} x \\ \theta \end{Bmatrix}\]</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mode</th>
+<th><span class="math inline">\(\omega\)</span> (rad/s)</th>
+<th><span class="math inline">\(f\)</span> (Hz)</th>
+<th>Shape in <span class="math inline">\((x, \theta)\)</span></th>
+<th>Motion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>2.397</td>
+<td>0.382</td>
+<td><span class="math inline">\([1,\ \sqrt{2}]\)</span></td>
+<td>Trolley and load swing in phase</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>5.787</td>
+<td>0.921</td>
+<td><span class="math inline">\([1,\ -\sqrt{2}]\)</span></td>
+<td>Trolley and load move out of phase</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="modal-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="modal-analysis">Modal analysis</h3>
+<p>The mass and stiffness matrices are not symmetric, so the right eigenvectors alone are not orthogonal. I also computed the left eigenvectors, which made the modes bi-orthogonal and decoupled the equations into two independent oscillators. That gave a closed-form response for any initial condition, and I checked that it reproduces all four initial conditions.</p>
+<p>The left eigenvectors <span class="math inline">\(\mathbf{v}_i\)</span> satisfy <span class="math inline">\(\left(\mathbf{K}^T - \omega_i^2\mathbf{M}^T\right)\mathbf{v}_i = \mathbf{0}\)</span>. With both sets normalized by <span class="math inline">\(c_i = \mathbf{v}_i^T\mathbf{M}\,\mathbf{u}_i\)</span>, the modal matrices <span class="math inline">\(\mathbf{U}\)</span> and <span class="math inline">\(\mathbf{V}\)</span> satisfy</p>
+<p><span class="math display">\[\mathbf{V}^T\mathbf{M}\,\mathbf{U} = \mathbf{I}, \qquad \mathbf{V}^T\mathbf{K}\,\mathbf{U} = \boldsymbol{\Lambda} = \operatorname{diag}\!\left(\omega_1^2,\ \omega_2^2\right).\]</span></p>
+<p>Substituting <span class="math inline">\(\mathbf{q}(t) = \mathbf{U}\boldsymbol{\eta}(t)\)</span> and premultiplying by <span class="math inline">\(\mathbf{V}^T\)</span> decouples the system into <span class="math inline">\(\ddot{\eta}_i + \omega_i^2\eta_i = 0\)</span>, each with the response</p>
+<p><span class="math display">\[\eta_i(t) = \eta_i(0)\cos\omega_i t + \frac{\dot{\eta}_i(0)}{\omega_i}\sin\omega_i t, \qquad \boldsymbol{\eta}(0) = \mathbf{V}^T\mathbf{M}\,\mathbf{q}(0), \quad \dot{\boldsymbol{\eta}}(0) = \mathbf{V}^T\mathbf{M}\,\dot{\mathbf{q}}(0).\]</span></p>
+<p>The initial conditions were <span class="math inline">\(\{x(0),\ \dot{x}(0),\ \theta(0),\ \dot{\theta}(0)\} = a\,\{0.1\ \text{m},\ 0.13\ \text{m/s},\ -0.2\ \text{rad},\ 0.33\ \text{rad/s}\}\)</span>, and the response follows from <span class="math inline">\(\mathbf{q}(t) = \mathbf{U}\boldsymbol{\eta}(t)\)</span>.</p>
+<p>For the small case, <span class="math inline">\(a = 0.25\)</span>, the two-sided spectrum has lines at <span class="math inline">\(\pm 0.382\)</span> Hz and <span class="math inline">\(\pm 0.921\)</span> Hz, the two natural frequencies, with 0.921 Hz dominant in both <span class="math inline">\(x\)</span> and <span class="math inline">\(\theta\)</span>. The height of each line is half the modal amplitude, which matches the closed-form result.</p>
+<div class="gt-row">
+  <figure class="figure"><img src="../images/web/gantry_lin_a025_time_p.jpg" alt="Linear response for a = 0.25" class="figure-img"><figcaption>Linear free response for <i>a</i> = 0.25.</figcaption></figure>
+  <figure class="figure"><img src="../images/web/gantry_lin_a025_spec_p.jpg" alt="Two-sided spectra for a = 0.25, linear" class="figure-img"><figcaption>Two-sided spectra of <i>x</i>(<i>t</i>) and θ(<i>t</i>), linear, <i>a</i> = 0.25.</figcaption></figure>
+</div>
+</section>
+<section id="why-a-dtft-and-how-it-sets-the-time-interval" class="level3">
+<h3 class="anchored" data-anchor-id="why-a-dtft-and-how-it-sets-the-time-interval">Why a DTFT, and how it sets the time interval</h3>
+<p>The response is a set of samples, not a continuous function: the closed-form response evaluated at a chosen sampling frequency in the linear case, and the output of <code>ode45</code> on a uniform time vector in the nonlinear case. For the nonlinear system, closed-form expressions are difficult if not impossible to obtain. The DTFT is the transform of a sampled signal, and the FFT computes it quickly at evenly spaced frequencies <span class="math inline">\(\Delta f = 1/T\)</span> apart. The signals are real, so the spectrum is symmetric, with pairs of lines at <span class="math inline">\(\pm f\)</span>.</p>
+<p>The choice that matters most is the time interval, and the DTFT is what sets it. <strong>The DTFT treats the sampled signal as periodic.</strong> If the record ends partway through a cycle, its last sample does not meet its first, and the transform sees a jump where the record repeats. That discontinuity smears energy from the true frequencies across the whole spectrum, which is spectral leakage, and it makes the dominant frequencies harder to read and their amplitudes wrong.</p>
+<p>To avoid it, I picked a record length that contains a whole number of periods of both modes, so the signal joins up smoothly with itself:</p>
+<ul>
+<li>The record length is <span class="math inline">\(T = 1069.39\)</span> s, which holds 408 periods of mode 1 and 985 of mode 2.</li>
+<li>Both numbers had to be whole at once. The two frequencies are in the ratio <span class="math inline">\(\omega_1/\omega_2 = \sqrt{2} - 1 \approx 0.4142\)</span>, and <span class="math inline">\(408/985 = 0.4142\)</span> is a close rational match, which is why the record needs to be long.</li>
+<li>The sampling frequency follows the Nyquist criterion, <span class="math inline">\(f_s &gt; 2f_{\max} = 1.84\)</span> Hz, and I used <span class="math inline">\(f_s = 4f_2 = 3.684\)</span> Hz.</li>
+<li>The frequency resolution is <span class="math inline">\(\Delta f = 1/T = 0.000935\)</span> Hz.</li>
+</ul>
+<p>In symbols, the record length and resolution are</p>
+<p><span class="math display">\[T = \frac{408}{f_1} = \frac{985}{f_2}, \qquad \Delta f = \frac{1}{T}.\]</span></p>
+<p>The linear spectra show clean single lines, with no leakage. That is the check that the interval was right.</p>
+</section>
+<section id="larger-swings-in-the-linear-model" class="level3">
+<h3 class="anchored" data-anchor-id="larger-swings-in-the-linear-model">Larger swings in the linear model</h3>
+<p>The linearized equations are homogeneous, so the response for <span class="math inline">\(a = 1\)</span> and <span class="math inline">\(a = 4\)</span> has the same shape as for <span class="math inline">\(a = 0.25\)</span>, scaled by 4 and 16, and the natural frequencies never change. That is correct mathematically but not physically at large amplitude. At <span class="math inline">\(a = 1\)</span> the peak angle is about 0.28 rad and the small-angle assumption holds. At <span class="math inline">\(a = 4\)</span> the linear solution reaches about 1.13 rad (65°), where <span class="math inline">\(\sin\theta \approx \theta\)</span> no longer holds, so the linear model is not valid there.</p>
+<div class="gt-row">
+  <figure class="figure"><img src="../images/web/gantry_lin_a4_time_p.jpg" alt="Linear response for a = 4" class="figure-img"><figcaption>Linear response for <i>a</i> = 4. The angle reaches about 1.1 rad.</figcaption></figure>
+  <figure class="figure"><img src="../images/web/gantry_lin_a4_spec_p.jpg" alt="Two-sided spectra for a = 4, linear" class="figure-img"><figcaption>Linear spectra for <i>a</i> = 4: same lines, 16 times taller.</figcaption></figure>
+</div>
+</section>
+</section>
+<section id="nonlinear-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="nonlinear-analysis">Nonlinear analysis</h2>
+<section id="validating-the-numerical-solver" class="level3">
+<h3 class="anchored" data-anchor-id="validating-the-numerical-solver">Validating the numerical solver</h3>
+<p>Before trusting <code>ode45</code> on the nonlinear system, I checked it on a case with a known answer: <span class="math inline">\(M\ddot{x} + kx = 0\)</span> with <span class="math inline">\(M = k = 1\)</span>, <span class="math inline">\(x(0) = 1\)</span> m and <span class="math inline">\(\dot{x}(0) = 2\)</span> m/s, whose analytic solution is <span class="math inline">\(x(t) = \cos t + 2\sin t\)</span>. The solver output lies on the exact curve, so I could use it on the full system.</p>
+<figure class="gt-fig figure" style="max-width:760px;margin-left:auto;margin-right:auto">
+  <img src="../images/web/gantry_val_p.jpg" alt="ode45 solution overlaid on the exact solution cos t + 2 sin t" class="figure-img">
+  <figcaption>The <code>ode45</code> solution (circles) on top of the exact solution cos(<i>t</i>) + 2 sin(<i>t</i>) (line).</figcaption>
+</figure>
+</section>
+<section id="setup" class="level3">
+<h3 class="anchored" data-anchor-id="setup">Setup</h3>
+<p><code>ode45</code> needs first-order equations, so I wrote the nonlinear equations as <span class="math inline">\(\mathbf{A}(\theta)\,\ddot{\mathbf{q}} = \mathbf{b}\)</span>, inverted the matrix numerically at every step, and solved for the four states <span class="math inline">\([x,\ \dot{x},\ \theta,\ \dot{\theta}]\)</span>. I sampled at 1000 Hz, far above the Nyquist limit, so the plots are smooth, and I gave <code>ode45</code> a uniform time vector so its adaptive step size does not affect the spectrum.</p>
+<p>In the Lagrange coordinates, with the states <span class="math inline">\(y_1 = x\)</span>, <span class="math inline">\(y_2 = \dot{x}\)</span>, <span class="math inline">\(y_3 = \theta\)</span> and <span class="math inline">\(y_4 = \dot{\theta}\)</span>, the accelerations come from</p>
+<p><span class="math display">\[\begin{Bmatrix} \ddot{x} \\ \ddot{\theta} \end{Bmatrix} = \begin{bmatrix} M+m &amp; ml\cos y_3 \\ \cos y_3 &amp; l \end{bmatrix}^{-1}\begin{Bmatrix} ml\,y_4^2\sin y_3 - k\,y_1 \\ -g\sin y_3 \end{Bmatrix}, \qquad \dot{\mathbf{y}} = \begin{Bmatrix} y_2 \\ \ddot{x}(\mathbf{y}) \\ y_4 \\ \ddot{\theta}(\mathbf{y}) \end{Bmatrix}.\]</span></p>
+</section>
+<section id="why-the-swing-size-changes-the-natural-frequency" class="level3">
+<h3 class="anchored" data-anchor-id="why-the-swing-size-changes-the-natural-frequency">Why the swing size changes the natural frequency</h3>
+<p>In a linear system the natural frequencies are fixed by the mass and stiffness, so the initial condition only scales the response. In the nonlinear system the effective stiffness depends on the state. The spring is linear, so everything that depends on amplitude comes from the geometry of the swinging load, exactly the terms dropped when linearizing:</p>
+<ul>
+<li><strong>The restoring force.</strong> Gravity pulls the load back with a force proportional to <span class="math inline">\(\sin\theta\)</span>, not <span class="math inline">\(\theta\)</span>. For large angles <span class="math inline">\(\sin\theta &lt; \theta\)</span>, so the restoring force grows less than proportionally. This is the same reason a simple pendulum swings more slowly at large amplitude.</li>
+<li><strong>The coupling between trolley and load.</strong> The terms <span class="math inline">\(\cos\theta\)</span> and <span class="math inline">\(\dot{\theta}^2\sin\theta\)</span> link the two masses, and they change as the cable tilts. A bigger initial condition means a bigger angle, so these terms move further from their linear values.</li>
+</ul>
+<p>A larger <span class="math inline">\(a\)</span> therefore means a larger angle, a softer effective system and a lower frequency. The response is also no longer a scaled copy of the small-amplitude one, so superposition fails. The second mode, in which the trolley and load move against each other, is affected most.</p>
+<p>For <span class="math inline">\(a = 0.25\)</span> the angle stays small, so the nonlinear response is almost identical to the linear one and linearization is a good approximation.</p>
+<div class="gt-row">
+  <figure class="figure"><img src="../images/web/gantry_nl_a025_time_p.jpg" alt="Nonlinear response for a = 0.25" class="figure-img"><figcaption>Nonlinear response, <i>a</i> = 0.25. It matches the linear curves.</figcaption></figure>
+  <figure class="figure"><img src="../images/web/gantry_nl_a025_spec_p.jpg" alt="Nonlinear spectra for a = 0.25" class="figure-img"><figcaption>Nonlinear spectra, <i>a</i> = 0.25: lines at 0.38 and 0.92 Hz.</figcaption></figure>
+</div>
+<p>As <span class="math inline">\(a\)</span> grows, the frequencies fall and the nonlinear response lags. At <span class="math inline">\(a = 4\)</span> the first peak of <span class="math inline">\(x\)</span> arrives at about 1.3 s, against about 1.05 s in the linear solution, and the two curves no longer line up.</p>
+<div class="gt-row">
+  <figure class="figure"><img src="../images/web/gantry_nl_a4_time_p.jpg" alt="Nonlinear response for a = 4" class="figure-img"><figcaption>Nonlinear response, <i>a</i> = 4. The angle peaks at about 1.2 rad, roughly 65°.</figcaption></figure>
+  <figure class="figure"><img src="../images/web/gantry_nl_a4_spec_p.jpg" alt="Nonlinear spectra for a = 4" class="figure-img"><figcaption>Nonlinear spectra, <i>a</i> = 4: the lines move to 0.34 and 0.77 Hz.</figcaption></figure>
+</div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(a\)</span></th>
+<th>Linear frequencies</th>
+<th>Nonlinear frequencies</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.25</td>
+<td>0.38 and 0.92 Hz</td>
+<td>0.38 and 0.92 Hz</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>0.38 and 0.92 Hz</td>
+<td>0.38 and 0.91 Hz</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>0.38 and 0.92 Hz</td>
+<td>0.34 and 0.77 Hz</td>
+</tr>
+</tbody>
+</table>
+<p>The peak displacement of the cart barely changes, about 0.8 m in both models at <span class="math inline">\(a = 4\)</span>. The frequency shift is the large effect. The small extra lines in the <span class="math inline">\(a = 4\)</span> nonlinear spectrum, near 1.2 Hz and beyond, are another sign of the nonlinearity, and the linear model has no such lines. The small leakage around the nonlinear lines has the same cause as before in reverse: the frequencies shifted, so the record no longer holds a whole number of periods.</p>
+<details>
+<summary>
+Results for <i>a</i> = 1
+</summary>
+<div class="gt-row">
+  <figure class="figure"><img src="../images/web/gantry_lin_a1_time_p.jpg" alt="Linear response for a = 1" class="figure-img"><figcaption>Linear response, <i>a</i> = 1.</figcaption></figure>
+  <figure class="figure"><img src="../images/web/gantry_lin_a1_spec_p.jpg" alt="Linear spectra for a = 1" class="figure-img"><figcaption>Linear spectra, <i>a</i> = 1.</figcaption></figure>
+</div>
+<div class="gt-row">
+  <figure class="figure"><img src="../images/web/gantry_nl_a1_time_p.jpg" alt="Nonlinear response for a = 1" class="figure-img"><figcaption>Nonlinear response, <i>a</i> = 1.</figcaption></figure>
+  <figure class="figure"><img src="../images/web/gantry_nl_a1_spec_p.jpg" alt="Nonlinear spectra for a = 1" class="figure-img"><figcaption>Nonlinear spectra, <i>a</i> = 1: lines at 0.37 and 0.91 Hz.</figcaption></figure>
+</div>
+</details>
+</section>
+</section>
+<section id="when-can-you-trust-the-linear-model" class="level2">
+<h2 class="anchored" data-anchor-id="when-can-you-trust-the-linear-model">When can you trust the linear model?</h2>
+<p>The two responses track each other only when two conditions hold:</p>
+<ul>
+<li><strong>The angle stays small.</strong> The linearization assumes <span class="math inline">\(\sin\theta \approx \theta\)</span>, so how large an initial condition is allowed depends on the system parameters.</li>
+<li><strong>The time span is short.</strong> The nonlinear frequencies are slightly lower than the linear ones, so the responses drift out of phase and the error grows with time. For a few seconds or a few periods the linear model is adequate. For long-duration analysis the nonlinear model is needed.</li>
+</ul>
+<p>The linear model also has fixed natural frequencies and a response that scales with <span class="math inline">\(a\)</span>. The nonlinear model does not obey superposition, since its frequencies depend on amplitude.</p>
+</section>
+<section id="what-it-means-for-design" class="level2">
+<h2 class="anchored" data-anchor-id="what-it-means-for-design">What it means for design</h2>
+<p>I reran the MATLAB model with different parameters to see how a crane design would respond:</p>
+<ul>
+<li><strong>Longer cable:</strong> lowers both natural frequencies and lengthens the period.</li>
+<li><strong>Heavier trolley relative to the load:</strong> lengthens the trolley’s period, while the load keeps swinging near <span class="math inline">\(\sqrt{g/l}\)</span>.</li>
+<li><strong>Heavier load relative to the trolley:</strong> spreads the modes apart. Mode 1 slows down and mode 2 speeds up.</li>
+<li><strong>Stiffer spring:</strong> raises both frequencies and shortens the period.</li>
+</ul>
+<p>A heavy trolley relative to the load keeps the trolley motion small and the swing predictable. For a crane designer, that could set a maximum lifting weight for a given trolley, or a maximum cable length and therefore crane height.</p>
+</section>
+<section id="what-i-would-do-next" class="level2">
+<h2 class="anchored" data-anchor-id="what-i-would-do-next">What I would do next</h2>
+<p>I would add damping, since a real crane loses energy, and compare the predicted frequencies with measurements on a small physical rig. That would test the nonlinear frequency shift directly.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/AliElSeblanihmc2028\.github\.io\/my-hmc-portfolio\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p><a href="mailto:aelseblani@g.hmc.edu">Email</a> · <a href="https://www.linkedin.com/in/ali-el-seblani-596499322/">LinkedIn</a> · <a href="https://AliElSeblanihmc2028.github.io/my-hmc-portfolio/resume.html">Resume</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

@@ -1,0 +1,266 @@
+---
+title: "Gantry Trolley Vibration Analysis"
+toc: false
+---
+
+<style>
+.gt-hero { display:grid; grid-template-columns:1fr; gap:1.5rem; margin-bottom:1.5rem; }
+.gt-hero img { width:100%; max-width:900px; height:auto; display:block; margin:0 auto; border-radius:8px; border:1px solid #dde3ea; background:#fff; }
+.gt-cap { font-size:0.85rem; color:#666; text-align:center; margin-top:0.4rem; }
+.gt-facts { background:#f5f7fa; border-left:4px solid #1f4e8c; border-radius:6px; padding:0.8rem 1rem; font-size:0.95rem; }
+.gt-facts p { margin:0.2rem 0; }
+.gt-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:1rem; margin:1rem 0 1.5rem; }
+.gt-stat { border:1px solid #dde3ea; border-radius:8px; padding:0.8rem; text-align:center; }
+.gt-stat b { display:block; font-size:1.5rem; color:#1f4e8c; }
+.gt-stat span { font-size:0.85rem; color:#555; }
+.gt-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1rem; margin:1rem 0 1.5rem; align-items:start; }
+.gt-row figure { margin:0; text-align:center; }
+.gt-row img { width:100%; height:auto; border-radius:6px; border:1px solid #e3e7ec; }
+.gt-row figcaption { font-size:0.85rem; color:#666; margin-top:0.4rem; }
+.gt-fig { margin:1rem 0 1.5rem; text-align:center; }
+.gt-fig img { width:100%; height:auto; border-radius:6px; }
+.gt-fig figcaption { font-size:0.85rem; color:#666; margin-top:0.4rem; }
+</style>
+
+```{=html}
+<div class="gt-hero">
+  <div>
+    <p><b>Summary.</b> In Dynamics of Elastic Systems (E171), my partner and I analyzed a gantry trolley: a mass on a spring with a swinging load hanging from it. Its equations of motion are coupled and nonlinear, and three standard derivations give equations that look completely different. We showed they agree once linearized, solved the full nonlinear system numerically in MATLAB, and worked out <b>when the simple linear model can be trusted</b>.</p>
+    <div class="gt-facts">
+      <p><b>Course:</b> E171 Dynamics of Elastic Systems, Fall 2026</p>
+      <p><b>Team:</b> Ali El Seblani, Lachlan McDermott</p>
+      <p><b>Parameters:</b> <i>M</i> = <i>m</i> = 1 kg, <i>l</i> = 1 m, <i>k</i> = 2<i>mg</i>/<i>l</i> = 19.62 N/m</p>
+      <p><b>Tools:</b> MATLAB (<code>eig</code>, <code>ode45</code>, <code>fft</code>), modal analysis, two-sided spectra</p>
+      <p><b>Type:</b> Analysis project, no hardware</p>
+    </div>
+  </div>
+  <figure style="margin:0">
+    <img src="../images/web/gantry_original.jpg" alt="(a) Gantry trolley system and generalized coordinates. (b) Free-body diagrams of the trolley and the suspended mass.">
+    <div class="gt-cap">(a) The gantry trolley system and its generalized coordinates. (b) Free-body diagrams of the trolley and the suspended mass, with the polar unit vectors attached to the trolley.</div>
+  </figure>
+</div>
+```
+
+## Results
+
+```{=html}
+<div class="gt-stats">
+  <div class="gt-stat"><b>0.38 and 0.92 Hz</b><span>the two natural frequencies, the same in all three derivations</span></div>
+  <div class="gt-stat"><b>0.92 → 0.77 Hz</b><span>drop in the second frequency when the swing is large (<i>a</i> = 4)</span></div>
+  <div class="gt-stat"><b>~0.28 rad</b><span>peak angle at <i>a</i> = 1, where the linear model still matches</span></div>
+</div>
+```
+
+The linear model is accurate for small swings and short times. For large swings the natural frequencies fall with amplitude, so the linear and nonlinear responses drift apart within a couple of seconds.
+
+## My role
+
+I worked with my partner, Lachlan McDermott, on the whole project: the linearization and modal analysis, the MATLAB code, the validation of the numerical solver, and the written report.
+
+## The problem
+
+A trolley on a spring carrying a swinging load is the basic model of a gantry crane. The two masses are coupled: the load swings when the trolley moves, and the swing pulls back on the trolley. Writing the equations of motion three ways, Newton with the horizontal positions $x_1$ and $x_2$, Newton with relative motion in $x$ and $\theta$, and Lagrange's equations in $x$ and $\theta$, gives three nonlinear sets that look completely different.
+
+I wanted to answer three questions: do the three sets describe the same physics, how does the system actually vibrate, and when is the simple linear model good enough to rely on?
+
+The three nonlinear sets, with $x \equiv x_1$ the horizontal position of the trolley and $\theta$ the cable angle:
+
+**Newton, coordinates $(x_1, x_2)$**
+$$M\ddot{x}_1 + m\ddot{x}_2 + kx_1 = 0$$
+$$l\,\frac{d}{dt}\!\left[\frac{\dot{x}_2 - \dot{x}_1}{\sqrt{l^2 - (x_2 - x_1)^2}}\right] + \frac{\sqrt{l^2 - (x_2 - x_1)^2}}{l}\,\ddot{x}_1 + g\,\frac{x_2 - x_1}{l} = 0$$
+
+**Newton with relative motion, coordinates $(x, \theta)$**
+$$M\ddot{x} + kx + m\left[\ddot{x}\sin\theta - l\dot{\theta}^2\right]\sin\theta - mg\cos\theta\sin\theta = 0$$
+$$l\ddot{\theta} + \ddot{x}\cos\theta + g\sin\theta = 0$$
+
+**Lagrange's equations, coordinates $(x, \theta)$**
+$$(M+m)\ddot{x} + ml\left[\ddot{\theta}\cos\theta - \dot{\theta}^2\sin\theta\right] + kx = 0$$
+$$l\ddot{\theta} + \ddot{x}\cos\theta + g\sin\theta = 0$$
+
+## Linear analysis
+
+### Three derivations, one answer
+
+For small motions the cable stays close to vertical, which means the horizontal offset between the two masses is small compared with the cable length, $|x_2 - x_1| \ll l$. The positions $x_1$ and $x_2$ themselves do not need to be small, only their difference. With that, $\sin\theta \approx \theta$ and $\cos\theta \approx 1$, and each set linearizes to $\mathbf{M}\ddot{\mathbf{q}} + \mathbf{K}\mathbf{q} = \mathbf{0}$.
+
+<details>
+<summary>The linearized equations for each set</summary>
+
+Each set becomes $\mathbf{M}\ddot{\mathbf{q}} + \mathbf{K}\mathbf{q} = \mathbf{0}$:
+
+| Set | $\mathbf{q}$ | $\mathbf{M}$ | $\mathbf{K}$ |
+|---|---|---|---|
+| Newton, $(x_1, x_2)$ | $\{x_1,\ x_2\}^T$ | $\begin{bmatrix} M & m \\ 0 & 1 \end{bmatrix}$ | $\begin{bmatrix} k & 0 \\ -g/l & g/l \end{bmatrix}$ |
+| Newton, relative motion, $(x, \theta)$ | $\{x,\ \theta\}^T$ | $\begin{bmatrix} M & 0 \\ 1 & l \end{bmatrix}$ | $\begin{bmatrix} k & -mg \\ 0 & g \end{bmatrix}$ |
+| Lagrange, $(x, \theta)$ | $\{x,\ \theta\}^T$ | $\begin{bmatrix} M+m & ml \\ 1 & l \end{bmatrix}$ | $\begin{bmatrix} k & 0 \\ 0 & g \end{bmatrix}$ |
+
+</details>
+
+Assuming $\mathbf{q} = \mathbf{u}\cos(\omega t - \phi)$ turns each set into the eigenvalue problem
+
+$$\left(\mathbf{K} - \omega^2\mathbf{M}\right)\mathbf{u} = \mathbf{0}, \qquad \det\!\left(\mathbf{K} - \omega^2\mathbf{M}\right) = 0 .$$
+
+Solving the eigenvalue problem for each set in MATLAB, all three reduce to the same characteristic equation,
+
+$$Ml\,\omega^4 - \left[kl + (M+m)g\right]\omega^2 + kg = 0,$$
+
+so the natural frequencies are identical regardless of the approach. Mode shapes depend on the coordinates, so to compare them I mapped the $(x_1, x_2)$ shapes into $(x, \theta)$ using $x_2 \approx x + l\theta$. They then match, so all three sets describe the same physical motion.
+
+$$\begin{Bmatrix} x_1 \\ x_2 \end{Bmatrix} = \begin{bmatrix} 1 & 0 \\ 1 & l \end{bmatrix}\begin{Bmatrix} x \\ \theta \end{Bmatrix}$$
+
+| Mode | $\omega$ (rad/s) | $f$ (Hz) | Shape in $(x, \theta)$ | Motion |
+|---|---|---|---|---|
+| 1 | 2.397 | 0.382 | $[1,\ \sqrt{2}]$ | Trolley and load swing in phase |
+| 2 | 5.787 | 0.921 | $[1,\ -\sqrt{2}]$ | Trolley and load move out of phase |
+
+### Modal analysis
+
+The mass and stiffness matrices are not symmetric, so the right eigenvectors alone are not orthogonal. I also computed the left eigenvectors, which made the modes bi-orthogonal and decoupled the equations into two independent oscillators. That gave a closed-form response for any initial condition, and I checked that it reproduces all four initial conditions.
+
+The left eigenvectors $\mathbf{v}_i$ satisfy $\left(\mathbf{K}^T - \omega_i^2\mathbf{M}^T\right)\mathbf{v}_i = \mathbf{0}$. With both sets normalized by $c_i = \mathbf{v}_i^T\mathbf{M}\,\mathbf{u}_i$, the modal matrices $\mathbf{U}$ and $\mathbf{V}$ satisfy
+
+$$\mathbf{V}^T\mathbf{M}\,\mathbf{U} = \mathbf{I}, \qquad \mathbf{V}^T\mathbf{K}\,\mathbf{U} = \boldsymbol{\Lambda} = \operatorname{diag}\!\left(\omega_1^2,\ \omega_2^2\right).$$
+
+Substituting $\mathbf{q}(t) = \mathbf{U}\boldsymbol{\eta}(t)$ and premultiplying by $\mathbf{V}^T$ decouples the system into $\ddot{\eta}_i + \omega_i^2\eta_i = 0$, each with the response
+
+$$\eta_i(t) = \eta_i(0)\cos\omega_i t + \frac{\dot{\eta}_i(0)}{\omega_i}\sin\omega_i t, \qquad \boldsymbol{\eta}(0) = \mathbf{V}^T\mathbf{M}\,\mathbf{q}(0), \quad \dot{\boldsymbol{\eta}}(0) = \mathbf{V}^T\mathbf{M}\,\dot{\mathbf{q}}(0).$$
+
+The initial conditions were $\{x(0),\ \dot{x}(0),\ \theta(0),\ \dot{\theta}(0)\} = a\,\{0.1\ \text{m},\ 0.13\ \text{m/s},\ -0.2\ \text{rad},\ 0.33\ \text{rad/s}\}$, and the response follows from $\mathbf{q}(t) = \mathbf{U}\boldsymbol{\eta}(t)$.
+
+For the small case, $a = 0.25$, the two-sided spectrum has lines at $\pm 0.382$ Hz and $\pm 0.921$ Hz, the two natural frequencies, with 0.921 Hz dominant in both $x$ and $\theta$. The height of each line is half the modal amplitude, which matches the closed-form result.
+
+```{=html}
+<div class="gt-row">
+  <figure><img src="../images/web/gantry_lin_a025_time_p.jpg" alt="Linear response for a = 0.25"><figcaption>Linear free response for <i>a</i> = 0.25.</figcaption></figure>
+  <figure><img src="../images/web/gantry_lin_a025_spec_p.jpg" alt="Two-sided spectra for a = 0.25, linear"><figcaption>Two-sided spectra of <i>x</i>(<i>t</i>) and &theta;(<i>t</i>), linear, <i>a</i> = 0.25.</figcaption></figure>
+</div>
+```
+
+### Why a DTFT, and how it sets the time interval
+
+The response is a set of samples, not a continuous function: the closed-form response evaluated at a chosen sampling frequency in the linear case, and the output of `ode45` on a uniform time vector in the nonlinear case. For the nonlinear system, closed-form expressions are difficult if not impossible to obtain. The DTFT is the transform of a sampled signal, and the FFT computes it quickly at evenly spaced frequencies $\Delta f = 1/T$ apart. The signals are real, so the spectrum is symmetric, with pairs of lines at $\pm f$.
+
+The choice that matters most is the time interval, and the DTFT is what sets it. **The DTFT treats the sampled signal as periodic.** If the record ends partway through a cycle, its last sample does not meet its first, and the transform sees a jump where the record repeats. That discontinuity smears energy from the true frequencies across the whole spectrum, which is spectral leakage, and it makes the dominant frequencies harder to read and their amplitudes wrong.
+
+To avoid it, I picked a record length that contains a whole number of periods of both modes, so the signal joins up smoothly with itself:
+
+- The record length is $T = 1069.39$ s, which holds 408 periods of mode 1 and 985 of mode 2.
+- Both numbers had to be whole at once. The two frequencies are in the ratio $\omega_1/\omega_2 = \sqrt{2} - 1 \approx 0.4142$, and $408/985 = 0.4142$ is a close rational match, which is why the record needs to be long.
+- The sampling frequency follows the Nyquist criterion, $f_s > 2f_{\max} = 1.84$ Hz, and I used $f_s = 4f_2 = 3.684$ Hz.
+- The frequency resolution is $\Delta f = 1/T = 0.000935$ Hz.
+
+In symbols, the record length and resolution are
+
+$$T = \frac{408}{f_1} = \frac{985}{f_2}, \qquad \Delta f = \frac{1}{T}.$$
+
+The linear spectra show clean single lines, with no leakage. That is the check that the interval was right.
+
+### Larger swings in the linear model
+
+The linearized equations are homogeneous, so the response for $a = 1$ and $a = 4$ has the same shape as for $a = 0.25$, scaled by 4 and 16, and the natural frequencies never change. That is correct mathematically but not physically at large amplitude. At $a = 1$ the peak angle is about 0.28 rad and the small-angle assumption holds. At $a = 4$ the linear solution reaches about 1.13 rad (65°), where $\sin\theta \approx \theta$ no longer holds, so the linear model is not valid there.
+
+```{=html}
+<div class="gt-row">
+  <figure><img src="../images/web/gantry_lin_a4_time_p.jpg" alt="Linear response for a = 4"><figcaption>Linear response for <i>a</i> = 4. The angle reaches about 1.1 rad.</figcaption></figure>
+  <figure><img src="../images/web/gantry_lin_a4_spec_p.jpg" alt="Two-sided spectra for a = 4, linear"><figcaption>Linear spectra for <i>a</i> = 4: same lines, 16 times taller.</figcaption></figure>
+</div>
+```
+
+## Nonlinear analysis
+
+### Validating the numerical solver
+
+Before trusting `ode45` on the nonlinear system, I checked it on a case with a known answer: $M\ddot{x} + kx = 0$ with $M = k = 1$, $x(0) = 1$ m and $\dot{x}(0) = 2$ m/s, whose analytic solution is $x(t) = \cos t + 2\sin t$. The solver output lies on the exact curve, so I could use it on the full system.
+
+```{=html}
+<figure class="gt-fig" style="max-width:760px;margin-left:auto;margin-right:auto">
+  <img src="../images/web/gantry_val_p.jpg" alt="ode45 solution overlaid on the exact solution cos t + 2 sin t">
+  <figcaption>The <code>ode45</code> solution (circles) on top of the exact solution cos(<i>t</i>) + 2 sin(<i>t</i>) (line).</figcaption>
+</figure>
+```
+
+### Setup
+
+`ode45` needs first-order equations, so I wrote the nonlinear equations as $\mathbf{A}(\theta)\,\ddot{\mathbf{q}} = \mathbf{b}$, inverted the matrix numerically at every step, and solved for the four states $[x,\ \dot{x},\ \theta,\ \dot{\theta}]$. I sampled at 1000 Hz, far above the Nyquist limit, so the plots are smooth, and I gave `ode45` a uniform time vector so its adaptive step size does not affect the spectrum.
+
+In the Lagrange coordinates, with the states $y_1 = x$, $y_2 = \dot{x}$, $y_3 = \theta$ and $y_4 = \dot{\theta}$, the accelerations come from
+
+$$\begin{Bmatrix} \ddot{x} \\ \ddot{\theta} \end{Bmatrix} = \begin{bmatrix} M+m & ml\cos y_3 \\ \cos y_3 & l \end{bmatrix}^{-1}\begin{Bmatrix} ml\,y_4^2\sin y_3 - k\,y_1 \\ -g\sin y_3 \end{Bmatrix}, \qquad \dot{\mathbf{y}} = \begin{Bmatrix} y_2 \\ \ddot{x}(\mathbf{y}) \\ y_4 \\ \ddot{\theta}(\mathbf{y}) \end{Bmatrix}.$$
+
+### Why the swing size changes the natural frequency
+
+In a linear system the natural frequencies are fixed by the mass and stiffness, so the initial condition only scales the response. In the nonlinear system the effective stiffness depends on the state. The spring is linear, so everything that depends on amplitude comes from the geometry of the swinging load, exactly the terms dropped when linearizing:
+
+- **The restoring force.** Gravity pulls the load back with a force proportional to $\sin\theta$, not $\theta$. For large angles $\sin\theta < \theta$, so the restoring force grows less than proportionally. This is the same reason a simple pendulum swings more slowly at large amplitude.
+- **The coupling between trolley and load.** The terms $\cos\theta$ and $\dot{\theta}^2\sin\theta$ link the two masses, and they change as the cable tilts. A bigger initial condition means a bigger angle, so these terms move further from their linear values.
+
+A larger $a$ therefore means a larger angle, a softer effective system and a lower frequency. The response is also no longer a scaled copy of the small-amplitude one, so superposition fails. The second mode, in which the trolley and load move against each other, is affected most.
+
+For $a = 0.25$ the angle stays small, so the nonlinear response is almost identical to the linear one and linearization is a good approximation.
+
+```{=html}
+<div class="gt-row">
+  <figure><img src="../images/web/gantry_nl_a025_time_p.jpg" alt="Nonlinear response for a = 0.25"><figcaption>Nonlinear response, <i>a</i> = 0.25. It matches the linear curves.</figcaption></figure>
+  <figure><img src="../images/web/gantry_nl_a025_spec_p.jpg" alt="Nonlinear spectra for a = 0.25"><figcaption>Nonlinear spectra, <i>a</i> = 0.25: lines at 0.38 and 0.92 Hz.</figcaption></figure>
+</div>
+```
+
+As $a$ grows, the frequencies fall and the nonlinear response lags. At $a = 4$ the first peak of $x$ arrives at about 1.3 s, against about 1.05 s in the linear solution, and the two curves no longer line up.
+
+```{=html}
+<div class="gt-row">
+  <figure><img src="../images/web/gantry_nl_a4_time_p.jpg" alt="Nonlinear response for a = 4"><figcaption>Nonlinear response, <i>a</i> = 4. The angle peaks at about 1.2 rad, roughly 65&deg;.</figcaption></figure>
+  <figure><img src="../images/web/gantry_nl_a4_spec_p.jpg" alt="Nonlinear spectra for a = 4"><figcaption>Nonlinear spectra, <i>a</i> = 4: the lines move to 0.34 and 0.77 Hz.</figcaption></figure>
+</div>
+```
+
+| $a$ | Linear frequencies | Nonlinear frequencies |
+|---|---|---|
+| 0.25 | 0.38 and 0.92 Hz | 0.38 and 0.92 Hz |
+| 1 | 0.38 and 0.92 Hz | 0.38 and 0.91 Hz |
+| 4 | 0.38 and 0.92 Hz | 0.34 and 0.77 Hz |
+
+The peak displacement of the cart barely changes, about 0.8 m in both models at $a = 4$. The frequency shift is the large effect. The small extra lines in the $a = 4$ nonlinear spectrum, near 1.2 Hz and beyond, are another sign of the nonlinearity, and the linear model has no such lines. The small leakage around the nonlinear lines has the same cause as before in reverse: the frequencies shifted, so the record no longer holds a whole number of periods.
+
+<details>
+<summary>Results for <i>a</i> = 1</summary>
+
+```{=html}
+<div class="gt-row">
+  <figure><img src="../images/web/gantry_lin_a1_time_p.jpg" alt="Linear response for a = 1"><figcaption>Linear response, <i>a</i> = 1.</figcaption></figure>
+  <figure><img src="../images/web/gantry_lin_a1_spec_p.jpg" alt="Linear spectra for a = 1"><figcaption>Linear spectra, <i>a</i> = 1.</figcaption></figure>
+</div>
+```
+
+```{=html}
+<div class="gt-row">
+  <figure><img src="../images/web/gantry_nl_a1_time_p.jpg" alt="Nonlinear response for a = 1"><figcaption>Nonlinear response, <i>a</i> = 1.</figcaption></figure>
+  <figure><img src="../images/web/gantry_nl_a1_spec_p.jpg" alt="Nonlinear spectra for a = 1"><figcaption>Nonlinear spectra, <i>a</i> = 1: lines at 0.37 and 0.91 Hz.</figcaption></figure>
+</div>
+```
+
+</details>
+
+## When can you trust the linear model?
+
+The two responses track each other only when two conditions hold:
+
+- **The angle stays small.** The linearization assumes $\sin\theta \approx \theta$, so how large an initial condition is allowed depends on the system parameters.
+- **The time span is short.** The nonlinear frequencies are slightly lower than the linear ones, so the responses drift out of phase and the error grows with time. For a few seconds or a few periods the linear model is adequate. For long-duration analysis the nonlinear model is needed.
+
+The linear model also has fixed natural frequencies and a response that scales with $a$. The nonlinear model does not obey superposition, since its frequencies depend on amplitude.
+
+## What it means for design
+
+I reran the MATLAB model with different parameters to see how a crane design would respond:
+
+- **Longer cable:** lowers both natural frequencies and lengthens the period.
+- **Heavier trolley relative to the load:** lengthens the trolley's period, while the load keeps swinging near $\sqrt{g/l}$.
+- **Heavier load relative to the trolley:** spreads the modes apart. Mode 1 slows down and mode 2 speeds up.
+- **Stiffer spring:** raises both frequencies and shortens the period.
+
+A heavy trolley relative to the load keeps the trolley motion small and the swing predictable. For a crane designer, that could set a maximum lifting weight for a given trolley, or a maximum cable length and therefore crane height.
+
+## What I would do next
+
+I would add damping, since a real crane loses energy, and compare the predicted frequencies with measurements on a small physical rig. That would test the nonlinear frequency shift directly.
