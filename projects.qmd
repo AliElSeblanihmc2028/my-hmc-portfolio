@@ -39,6 +39,16 @@ format:
     </div>
   </a>
 
+  <a class="feature-card" href="project-pages/gantry.html">
+    <img src="images/web/gantry_original_a.jpg" alt="Gantry trolley vibration analysis" style="object-fit: contain; background: #fff;"/>
+    <div class="feature-body">
+      <p class="feature-kicker">E171 Dynamics of Elastic Systems · Fall 2026</p>
+      <h3>Gantry Trolley Vibration Analysis</h3>
+      <p class="feature-impact">Three derivations, one set of frequencies · linear model breaks down at large swing</p>
+      <div class="chips"><span>MATLAB</span><span>Modal analysis</span><span>ode45</span><span>Spectral analysis</span><span>Vibrations</span></div>
+    </div>
+  </a>
+
   <a class="feature-card" href="project-pages/rov.html">
     <img src="images/web/E79_robot.jpg" alt="Submersible robot"/>
     <div class="feature-body">
